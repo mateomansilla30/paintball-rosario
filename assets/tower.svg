@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 480">
+  <defs>
+    <style>
+      .o{stroke:#1E4D33;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+    </style>
+  </defs>
+
+  <!-- caño central -->
+  <rect class="o" x="152" y="215" width="16" height="250" fill="#B9A67F"/>
+
+  <!-- patas traseras -->
+  <path class="o" d="M138 225 L112 462 L130 462 L152 225 Z" fill="#C7B48D"/>
+  <path class="o" d="M182 225 L208 462 L190 462 L168 225 Z" fill="#C7B48D"/>
+
+  <!-- travesaños -->
+  <path class="o" d="M78 318 L242 318 L246 334 L74 334 Z" fill="#D8C49E"/>
+  <path class="o" d="M64 398 L256 398 L260 414 L60 414 Z" fill="#D8C49E"/>
+  <path class="o" d="M84 334 L228 396 M236 334 L92 396" fill="none" stroke-width="7"/>
+
+  <!-- patas delanteras -->
+  <path class="o" d="M104 222 L46 464 L70 464 L124 222 Z" fill="#E4D2AE"/>
+  <path class="o" d="M216 222 L274 464 L250 464 L196 222 Z" fill="#E4D2AE"/>
+
+  <!-- embudo bajo el tanque -->
+  <path class="o" d="M70 168 L96 216 L224 216 L250 168 Z" fill="#D8C49E"/>
+  <ellipse class="o" cx="160" cy="216" rx="66" ry="13" fill="#CDB88F"/>
+
+  <!-- cuerpo del tanque -->
+  <path class="o" d="M62 66 L62 156 Q62 182 160 182 Q258 182 258 156 L258 66 Z" fill="#EADCC0"/>
+  <!-- sombra lateral -->
+  <path d="M212 70 L212 176 Q240 172 250 160 L250 70 Z" fill="#CDB88F" opacity=".8"/>
+  <!-- costuras verticales -->
+  <path d="M104 68 L104 178 M146 68 L146 182 M188 68 L188 180 M228 68 L228 174" fill="none" stroke="#B9A67F" stroke-width="4"/>
+  <!-- tapa -->
+  <ellipse class="o" cx="160" cy="66" rx="98" ry="24" fill="#F4E8CE"/>
+  <ellipse cx="160" cy="62" rx="78" ry="16" fill="#E4D2AE"/>
+  <!-- brillo -->
+  <path d="M78 84 Q76 130 84 152" fill="none" stroke="#FFF6E2" stroke-width="8" stroke-linecap="round" opacity=".8"/>
+
+  <!-- musgo -->
+  <path d="M70 150 q10 -8 18 0 q8 8 16 1 q6 10 -8 12 q-16 3 -26 -13z" fill="#7FA65A"/>
+  <path d="M226 168 q8 -6 14 0 q6 7 -2 10 q-10 3 -12 -10z" fill="#7FA65A"/>
+
+  <!-- splat rojo con chorreado -->
+  <path d="M118 92 c6 -8 14 2 20 -4 s4 -12 12 -10 s2 12 10 14 s12 -4 12 4 s-10 6 -10 14 s8 10 0 14 s-10 -6 -18 -4 s-6 12 -14 8 s0 -12 -6 -16 s-14 2 -14 -6 s10 -6 8 -14z" fill="#E03A2F"/>
+  <path d="M132 116 q1 22 5 30 q4 -2 3 -30z" fill="#E03A2F" opacity=".92"/>
+  <circle cx="158" cy="98" r="4" fill="#E03A2F"/>
+  <circle cx="108" cy="106" r="3" fill="#E03A2F"/>
+
+  <!-- splat amarillo chico -->
+  <path d="M206 118 c5 -5 10 2 14 -2 s3 -8 8 -6 s0 8 6 9 s8 -2 8 3 s-7 4 -7 9 s5 7 0 9 s-7 -4 -12 -3 s-4 8 -9 5 s0 -8 -4 -10 s-9 1 -9 -4 s7 -4 5 -10z" fill="#F7B733"/>
+  <path d="M214 136 q0 14 3 19 q3 -1 2 -19z" fill="#F7B733" opacity=".92"/>
+
+  <!-- bolita azul salpicando la pata -->
+  <path d="M236 300 c4 -4 8 1 11 -2 s2 -6 6 -4 s0 6 4 7 s6 -2 6 2 s-5 3 -5 7 s4 5 0 7 s-6 -3 -9 -2 s-3 6 -7 4 s0 -6 -3 -8 s-7 1 -7 -3 s5 -3 4 -8z" fill="#2F9BD6"/>
+</svg>

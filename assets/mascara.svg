@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 260">
+  <defs>
+    <style>.o{stroke:#1E4D33;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}</style>
+  </defs>
+
+  <!-- correas -->
+  <path class="o" d="M40 120 L6 108 L6 132 L40 142 Z" fill="#152B39"/>
+  <path class="o" d="M260 120 L294 108 L294 132 L260 142 Z" fill="#152B39"/>
+
+  <!-- casco/carcasa -->
+  <path class="o" d="M56 96 Q56 30 150 30 Q244 30 244 96 L244 156 Q244 210 186 226 L114 226 Q56 210 56 156 Z" fill="#3E9B4F"/>
+  <!-- mentonera más oscura -->
+  <path d="M62 168 Q64 204 116 220 L184 220 Q236 204 238 168 Q200 186 150 186 Q100 186 62 168 Z" fill="#2E7A3D"/>
+  <!-- visera superior -->
+  <path class="o" d="M52 88 Q150 58 248 88 L244 106 Q150 78 56 106 Z" fill="#F7B733"/>
+
+  <!-- marco del lente -->
+  <path class="o" d="M66 112 Q150 92 234 112 L234 148 Q150 168 66 148 Z" fill="#E0921F"/>
+  <!-- lente -->
+  <path class="o" d="M76 118 Q150 100 224 118 L224 142 Q150 158 76 142 Z" fill="#152B39"/>
+  <!-- reflejo -->
+  <path d="M96 118 L120 146 L138 144 L110 115 Z" fill="#FFFFFF" opacity=".22"/>
+  <path d="M148 116 L166 142 L174 141 L154 114 Z" fill="#FFFFFF" opacity=".18"/>
+
+  <!-- rejillas de ventilación -->
+  <g fill="#1E4D33">
+    <rect x="106" y="196" width="20" height="7" rx="3.5"/>
+    <rect x="134" y="200" width="20" height="7" rx="3.5"/>
+    <rect x="162" y="200" width="20" height="7" rx="3.5"/>
+    <rect x="190" y="196" width="20" height="7" rx="3.5"/>
+    <rect x="120" y="184" width="20" height="7" rx="3.5"/>
+    <rect x="148" y="187" width="20" height="7" rx="3.5"/>
+    <rect x="176" y="184" width="20" height="7" rx="3.5"/>
+  </g>
+
+  <!-- brillo del casco -->
+  <path d="M76 74 Q86 48 116 40" fill="none" stroke="#8FD19A" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+
+  <!-- splat rojo con chorreado -->
+  <path d="M186 44 c5 -6 11 1 16 -3 s3 -9 9 -7 s0 9 7 10 s9 -3 9 4 s-8 4 -8 10 s6 8 0 11 s-8 -4 -14 -3 s-4 9 -10 6 s0 -9 -5 -12 s-10 2 -10 -5 s8 -4 6 -11z" fill="#E03A2F"/>
+  <path d="M196 66 q1 16 4 22 q3 -1 2 -22z" fill="#E03A2F" opacity=".92"/>
+  <circle cx="222" cy="52" r="3.5" fill="#E03A2F"/>
+</svg>

@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paintball Rosario — Campo de paintball en Pueblo Esther</title>
+<meta name="description" content="Paintball Rosario: campo ambientado en una fábrica abandonada en Pueblo Esther, Santa Fe. Paintball, splatmaster para chicos, hidrogel, cumpleaños y parrillero. Reservá por WhatsApp.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --navy:#152B39;
+  --navy-deep:#0E1F2B;
+  --yellow:#F7B733;
+  --yellow-deep:#E0921F;
+  --green:#3E9B4F;
+  --green-deep:#1E5B33;
+  --red:#E03A2F;
+  --orange:#F07B1D;
+  --blue:#2F9BD6;
+  --cream:#FFF7EA;
+  --cream-deep:#F4E8D2;
+  --ink:#22303A;
+  --display:'Luckiest Guy', cursive;
+  --body:'Nunito', sans-serif;
+  --radius:18px;
+  --shadow:0 10px 30px rgba(14,31,43,.18);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  color:var(--ink);
+  background:var(--cream);
+  overflow-x:hidden;
+  line-height:1.6;
+  position:relative; /* contenedor de #paint-layer para que abarque todo el documento */
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{line-height:1.05}
+
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px;position:relative;z-index:1} /* contenido por encima de la pintura */
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;
+}
+.eyebrow .dot{width:12px;height:12px;border-radius:50%;flex:none;
+  box-shadow:inset -2px -3px 0 rgba(0,0,0,.22), 0 0 0 2px rgba(0,0,0,.08)}
+
+.h-display{font-family:var(--display);font-weight:400;letter-spacing:.01em}
+
+/* ============ BOTONES ============ */
+.btn{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:var(--display);font-size:1.15rem;letter-spacing:.03em;
+  padding:.95rem 1.7rem .75rem;border-radius:999px;text-decoration:none;
+  border:none;cursor:pointer;position:relative;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.btn svg{width:22px;height:22px;flex:none;transform:translateY(-2px)}
+.btn-yellow{
+  background:linear-gradient(180deg,var(--yellow),var(--yellow-deep));
+  color:var(--navy-deep);
+  box-shadow:0 5px 0 #A66A12, 0 14px 26px rgba(224,146,31,.35);
+}
+.btn-green{
+  background:linear-gradient(180deg,#4CB55F,var(--green));
+  color:#fff;
+  box-shadow:0 5px 0 var(--green-deep), 0 14px 26px rgba(62,155,79,.35);
+}
+.btn:hover{transform:translateY(-3px)}
+.btn:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+
+/* ============ NAV ============ */
+header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(21,43,57,.92);backdrop-filter:blur(10px);
+  border-bottom:3px solid var(--green-deep);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.nav-logo img{height:52px;width:auto}
+.nav-links{display:flex;gap:1.6rem;list-style:none;align-items:center}
+.nav-links a{
+  color:var(--cream);text-decoration:none;font-weight:800;font-size:.92rem;
+  padding:.3rem .1rem;border-bottom:3px solid transparent;transition:border-color .15s;
+}
+.nav-links a:hover{border-color:var(--yellow)}
+.nav-cta{
+  font-family:var(--display);font-size:.95rem;color:var(--navy-deep)!important;
+  background:var(--yellow);padding:.55rem 1.1rem .4rem!important;border-radius:999px;
+  border-bottom:none!important;box-shadow:0 3px 0 #A66A12;
+}
+.nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:.4rem}
+.nav-toggle span{display:block;width:26px;height:3px;background:var(--cream);margin:5px 0;border-radius:2px}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative;background:var(--navy);color:var(--cream);
+  min-height:100vh;display:flex;flex-direction:column;overflow:hidden;
+  padding:0; /* el hero maneja su propio espaciado, no el de section */
+}
+.hero::before{ /* textura sutil */
+  content:"";position:absolute;inset:0;opacity:.6;
+  background:
+    radial-gradient(ellipse 55% 45% at 15% 6%, rgba(47,155,214,.16), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 30%, rgba(224,58,47,.14), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 75% 95%, rgba(62,155,79,.18), transparent 60%);
+}
+.hero-inner{flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:7rem 0 2.5rem}
+.hero-logo-wrap{position:relative;width:min(440px,92%);margin-bottom:1.8rem;align-self:center}
+.logo-splash{
+  position:absolute;top:50%;left:50%;width:132%;
+  transform:translate(-50%,-50%);z-index:0;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));
+  animation:splash .55s cubic-bezier(.2,1.4,.35,1) both;
+}
+.hero-logo{
+  position:relative;z-index:1;width:100%;
+  filter:drop-shadow(0 12px 24px rgba(0,0,0,.5));
+  transform-origin:center;
+  animation:logopop .5s .18s ease-out both;
+}
+@keyframes splash{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:0}
+  100%{transform:translate(-50%,-50%) scale(1);opacity:.95}
+}
+@keyframes logopop{
+  0%{transform:scale(.7);opacity:0}
+  100%{transform:scale(1);opacity:1}
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:.5rem;align-self:flex-start;
+  font-weight:800;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--cream);
+  border:2px solid rgba(247,183,51,.55);background:rgba(247,183,51,.08);
+  border-radius:999px;padding:.42rem .95rem;margin-bottom:1.5rem;
+}
+.hero-badge svg{width:16px;height:16px;flex:none}
+.hero-title{
+  font-family:var(--display);font-weight:400;color:#fff;letter-spacing:.01em;
+  font-size:clamp(2rem,5.2vw,3.6rem);line-height:1.02;margin-bottom:1.3rem;
+}
+.hero-title em{font-style:normal;color:var(--yellow)}
+.hero-title .out{color:transparent;-webkit-text-stroke:2px var(--green);paint-order:stroke}
+.hero .lead{font-size:clamp(1.05rem,1.6vw,1.25rem);max-width:40rem;color:#DCE7EE;margin-bottom:2.2rem}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.8rem}
+.hero-stats{display:flex;flex-wrap:wrap;gap:1.4rem 2.2rem}
+.hero-stats > div{padding-left:1rem;border-left:3px solid var(--yellow)}
+.hero-stats > div:nth-child(1){border-color:var(--red)}
+.hero-stats > div:nth-child(2){border-color:var(--yellow)}
+.hero-stats > div:nth-child(3){border-color:var(--green)}
+.hero-stats > div:nth-child(4){border-color:var(--orange)}
+.hero-stats b{display:block;font-family:var(--display);font-size:1.8rem;color:#fff;line-height:1}
+.hero-stats span{display:block;font-size:.82rem;color:#B9C7D1;max-width:15ch;margin-top:.15rem}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+/* splats + bolitas decorativas */
+.splat{position:absolute;pointer-events:none}
+.hero .splat-1{top:8%;right:5%;width:130px;opacity:.9;animation:floaty 8s ease-in-out infinite}
+.hero .splat-2{bottom:26%;left:-34px;width:170px;opacity:.7;animation:floaty 9s ease-in-out 1s infinite}
+.hero-balls{position:absolute;inset:0;pointer-events:none;z-index:0}
+.ball{
+  position:absolute;border-radius:50%;
+  box-shadow:inset -6px -9px 0 rgba(0,0,0,.22), inset 4px 6px 8px rgba(255,255,255,.35), 0 8px 18px rgba(0,0,0,.3);
+}
+.hero .b1{width:38px;height:38px;background:var(--orange);top:16%;right:22%;animation:floaty 5.5s ease-in-out infinite}
+.hero .b2{width:24px;height:24px;background:var(--blue);top:70%;right:12%;animation:floaty 6.5s ease-in-out 1s infinite}
+.hero .b3{width:28px;height:28px;background:var(--red);top:44%;right:6%;animation:floaty 6s ease-in-out .5s infinite}
+.hero .b4{width:18px;height:18px;background:var(--green);top:30%;right:32%;animation:floaty 7s ease-in-out .3s infinite}
+
+/* borde chorreado inferior */
+.drip{display:block;width:100%;height:70px;margin-top:-1px}
+.drip-hero{position:relative;z-index:1} /* en flujo, después de la cinta */
+
+/* ============ SECCIONES ============ */
+section{padding:5rem 0}
+.sec-head{max-width:640px;margin-bottom:3rem}
+.sec-head h2{
+  font-family:var(--display);font-size:clamp(1.9rem,3.6vw,2.6rem);
+  color:var(--navy);margin:.5rem 0 .8rem;
+}
+.sec-head p{font-size:1.08rem;color:#4A5A66}
+
+/* --- servicios: paneles full-bleed que se dan vuelta y muestran la foto --- */
+#servicios{padding-bottom:0} /* los paneles navy se pegan a la sección campo (también navy) */
+.svc-stack{margin-top:2.5rem;position:relative;z-index:1} /* z-index:1 => por encima de la pintura */
+.flip{
+  display:block;width:100%;height:78vh;min-height:440px;
+  border:none;padding:0;background:none;cursor:pointer;perspective:1800px;
+}
+.flip:focus-visible{outline:3px solid var(--blue);outline-offset:-6px}
+.flip-inner{
+  position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .75s cubic-bezier(.2,.8,.2,1);
+}
+.flip[aria-pressed="true"] .flip-inner{transform:rotateY(180deg)}
+.flip-front,.flip-back{
+  position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(1.6rem,7vw,6rem);
+}
+/* frente */
+.flip-front{background:var(--navy);color:var(--cream);border-top:8px solid var(--svc-c)}
+.flip-front .flip-num{
+  position:absolute;top:-3vh;right:2vw;font-family:var(--display);line-height:1;
+  font-size:clamp(9rem,26vw,20rem);color:transparent;
+  -webkit-text-stroke:2px rgba(255,255,255,.12);pointer-events:none;
+}
+.flip-front h3{font-family:var(--display);font-size:clamp(2rem,6vw,4rem);
+  text-transform:uppercase;color:#fff;margin-bottom:1rem;max-width:16ch;position:relative}
+.flip-front h3 .accent{color:var(--svc-c)}
+.flip-front p{font-size:clamp(1rem,1.5vw,1.2rem);max-width:46ch;color:#DCE7EE;
+  margin-bottom:1.8rem;position:relative}
+.flip-hint{align-self:flex-start;font-family:var(--display);font-size:.9rem;letter-spacing:.04em;
+  color:var(--navy-deep);background:var(--svc-c);padding:.55rem 1.1rem .4rem;border-radius:999px}
+/* dorso: la foto de la actividad */
+.flip-back{
+  transform:rotateY(180deg);color:#fff;justify-content:flex-end;
+  background:linear-gradient(180deg,transparent 45%,rgba(14,31,43,.88)),
+    var(--foto,linear-gradient(150deg,var(--svc-c),var(--navy-deep)));
+  background-size:cover;background-position:center;
+}
+.flip-back .cap{font-family:var(--display);font-size:clamp(1.3rem,3vw,2.2rem)}
+.flip-back .cap small{display:block;font-family:var(--body);font-weight:700;
+  font-size:.82rem;opacity:.75;margin-top:.4rem;letter-spacing:.02em}
+.flip-back .volver{position:absolute;top:1.4rem;right:1.6rem;font-family:var(--display);
+  font-size:.85rem;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);
+  padding:.4rem .9rem .28rem;border-radius:999px}
+
+/* --- el campo --- */
+.campo{background:var(--navy);color:var(--cream);position:relative;overflow:hidden}
+.campo .sec-head h2{color:#fff}
+.campo .sec-head p{color:#C7D4DD}
+.campo-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:3rem;align-items:center}
+.campo-tower{display:flex;justify-content:center;position:relative}
+.campo-tower img{width:min(320px,85%);filter:drop-shadow(0 22px 36px rgba(0,0,0,.55))}
+.campo-tower .tag{
+  position:absolute;bottom:8%;left:50%;transform:translateX(-50%) rotate(-3deg);
+  background:var(--yellow);color:var(--navy-deep);font-family:var(--display);
+  font-size:.95rem;padding:.5rem 1rem .35rem;border-radius:10px;
+  box-shadow:0 4px 0 #A66A12;white-space:nowrap;
+}
+.feature-list{list-style:none;display:grid;gap:1.1rem;margin-top:1.5rem}
+.feature-list li{display:flex;gap:.9rem;align-items:flex-start;font-size:1.05rem}
+.feature-list .ball{position:static;flex:none;width:20px;height:20px;margin-top:4px}
+.campo .splat-3{top:-30px;right:-30px;width:170px;opacity:.5}
+
+/* --- galería --- */
+.gallery{background:var(--cream-deep)}
+.g-grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:200px;gap:1.1rem}
+.g-item{
+  border-radius:var(--radius);overflow:hidden;position:relative;
+  display:grid;place-items:center;color:#fff;text-align:center;
+  font-weight:800;font-size:.9rem;letter-spacing:.04em;
+  box-shadow:var(--shadow);
+}
+.g-item svg{width:34px;height:34px;margin-bottom:.4rem;opacity:.9}
+.g-item span{display:block;padding:0 1rem;opacity:.92}
+.g-item.tall{grid-row:span 2}
+.g-1{background:linear-gradient(150deg,#2E6B85,var(--navy))}
+.g-2{background:linear-gradient(150deg,var(--green),var(--green-deep))}
+.g-3{background:linear-gradient(150deg,var(--orange),#C05510)}
+.g-4{background:linear-gradient(150deg,var(--red),#9C221A)}
+.g-5{background:linear-gradient(150deg,var(--yellow-deep),#A66A12)}
+.g-6{background:linear-gradient(150deg,#5D4AA0,#38285F)}
+.g-note{margin-top:1rem;font-size:.9rem;color:#7A6A50;font-style:italic}
+
+/* --- info práctica --- */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.4rem}
+.info{
+  background:#fff;border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow);
+  border-left:6px solid var(--info-c,var(--green));
+}
+.info h3{display:flex;align-items:center;gap:.6rem;font-size:1.05rem;font-weight:800;color:var(--navy);margin-bottom:.5rem}
+.info h3 svg{width:22px;height:22px;flex:none}
+.info p{font-size:.95rem;color:#4A5A66}
+
+/* --- ubicación / contacto --- */
+.ubicacion{background:var(--navy);color:var(--cream);position:relative}
+.ubicacion .sec-head h2{color:#fff}
+.ubicacion .sec-head p{color:#C7D4DD}
+.ubi-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:stretch}
+.map-frame{
+  border-radius:var(--radius);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.4);
+  border:4px solid var(--yellow);min-height:340px;
+}
+.map-frame iframe{width:100%;height:100%;min-height:340px;border:0;display:block}
+.contact-card{display:flex;flex-direction:column;gap:1.1rem;justify-content:center}
+.contact-line{display:flex;gap:1rem;align-items:flex-start}
+.contact-line .icon{
+  flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;
+  background:rgba(247,183,51,.14);
+}
+.contact-line .icon svg{width:24px;height:24px}
+.contact-line strong{display:block;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--yellow);margin-bottom:.15rem}
+.contact-line a{color:var(--cream);text-decoration:none;font-weight:700}
+.contact-line a:hover{text-decoration:underline}
+.contact-card .btn{align-self:flex-start;margin-top:.6rem}
+
+/* ============ FOOTER ============ */
+footer{background:var(--navy-deep);color:#8FA5B3;padding:2.2rem 0;text-align:center;font-size:.9rem}
+footer img{height:64px;margin:0 auto 1rem;opacity:.95}
+footer .socials{display:flex;gap:1.2rem;justify-content:center;margin-bottom:1rem}
+footer .socials a{color:#C7D4DD;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.06);transition:background .15s}
+footer .socials a:hover{background:rgba(247,183,51,.2)}
+footer .socials svg{width:20px;height:20px}
+
+/* ============ WHATSAPP FLOTANTE ============ */
+.wa-float{
+  position:fixed;bottom:22px;right:22px;z-index:60;
+  width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+  background:#25D366;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  transition:transform .15s;
+}
+.wa-float:hover{transform:scale(1.08)}
+.wa-float svg{width:32px;height:32px;fill:#fff}
+
+/* ============ MODO MARCADORA ============ */
+/* absolute (no fixed) => la pintura queda pegada al documento y hace scroll con la página.
+   z-index:0 => por detrás del texto (.wrap z-index:1) pero por encima del fondo de cada sección. */
+#paint-layer{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+body.paint-mode, body.paint-mode a, body.paint-mode button{
+  cursor:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15" fill="none" stroke="%23E03A2F" stroke-width="2.5"/><circle cx="21" cy="21" r="2.5" fill="%23E03A2F"/><path d="M21 1v9M21 32v9M1 21h9M32 21h9" stroke="%23E03A2F" stroke-width="2.5"/></svg>') 21 21, crosshair;
+}
+.psplat{position:absolute;transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(.2);opacity:.96;
+  animation:splat-pop .28s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes splat-pop{to{transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(var(--sc,1))}}
+.pball{position:absolute;border-radius:50%;transform:translate(-50%,-50%) scale(.1);
+  box-shadow:inset -4px -6px 0 rgba(0,0,0,.25), inset 3px 4px 6px rgba(255,255,255,.4);
+  animation:ball-fly .13s ease-in forwards}
+@keyframes ball-fly{to{transform:translate(-50%,-50%) scale(1)}}
+.pdrop{position:absolute;border-radius:50%;transform:translate(-50%,-50%);
+  animation:drop-fly .5s cubic-bezier(.15,.6,.4,1) forwards}
+@keyframes drop-fly{
+  to{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4);opacity:0}
+}
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(-3px,2px)}
+  50%{transform:translate(3px,-2px)}
+  75%{transform:translate(-2px,-2px)}
+}
+body.shaking{animation:shake .18s ease}
+
+/* botón activar arma */
+.gun-toggle{
+  position:fixed;bottom:22px;left:22px;z-index:75;
+  display:flex;align-items:center;gap:.55rem;
+  font-family:var(--display);font-size:.92rem;letter-spacing:.03em;
+  background:linear-gradient(180deg,#22384A,var(--navy-deep));color:var(--cream);
+  border:3px solid var(--yellow);border-radius:999px;
+  padding:.6rem 1.15rem .45rem;cursor:pointer;
+  box-shadow:0 8px 22px rgba(0,0,0,.35);
+  transition:transform .15s;
+}
+.gun-toggle:hover{transform:translateY(-2px)}
+.gun-toggle:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.gun-toggle svg{width:24px;height:24px;transform:translateY(-1px)}
+.gun-toggle .estado{color:var(--yellow)}
+body.paint-mode .gun-toggle{border-color:var(--red);background:linear-gradient(180deg,var(--red),#9C221A)}
+body.paint-mode .gun-toggle .estado{color:#fff}
+
+/* HUD de munición */
+.hud{
+  position:fixed;bottom:88px;left:22px;z-index:75;
+  background:rgba(14,31,43,.92);border:2px solid rgba(247,183,51,.5);
+  border-radius:14px;padding:.7rem .9rem;color:var(--cream);
+  display:none;flex-direction:column;gap:.5rem;min-width:172px;
+  box-shadow:0 8px 22px rgba(0,0,0,.35);
+}
+body.paint-mode .hud{display:flex}
+.hud .hud-title{font-family:var(--display);font-size:.78rem;letter-spacing:.06em;color:var(--yellow)}
+.hud .ammo{display:flex;gap:5px;flex-wrap:wrap}
+.hud .ammo i{width:13px;height:13px;border-radius:50%;background:var(--orange);
+  box-shadow:inset -2px -3px 0 rgba(0,0,0,.25);transition:opacity .15s, transform .15s}
+.hud .ammo i.gastada{opacity:.18;transform:scale(.7)}
+.hud .reload-btn{
+  font-family:var(--display);font-size:.8rem;background:var(--yellow);color:var(--navy-deep);
+  border:none;border-radius:8px;padding:.45rem .6rem .3rem;cursor:pointer;
+  box-shadow:0 3px 0 #A66A12;display:none;
+}
+.hud .reload-btn:active{transform:translateY(2px);box-shadow:none}
+.hud.sin-balas .reload-btn{display:block}
+.hud .limpiar-btn{
+  background:none;border:none;color:#8FA5B3;font-family:var(--body);font-weight:700;
+  font-size:.72rem;cursor:pointer;text-decoration:underline;padding:0;text-align:left;
+}
+.hud .limpiar-btn:hover{color:var(--cream)}
+
+/* pista sobre el botón la primera vez */
+.gun-hint{
+  position:fixed;bottom:30px;left:200px;z-index:74;
+  background:var(--yellow);color:var(--navy-deep);font-weight:800;font-size:.82rem;
+  padding:.5rem .8rem;border-radius:10px;box-shadow:0 4px 0 #A66A12;
+  animation:floaty 3s ease-in-out infinite;white-space:nowrap;
+}
+.gun-hint::before{content:"";position:absolute;left:-7px;top:50%;transform:translateY(-50%);
+  border:7px solid transparent;border-right-color:var(--yellow);border-left:0}
+body.paint-mode .gun-hint,.gun-hint.oculta{display:none}
+
+/* ============ SCROLL REVEAL ============ */
+/* html.anim lo activa un script en <head> (sólo si no hay reduce-motion y hay JS),
+   así sin JS todo se ve normal y no hay parpadeo. */
+html.anim .sec-head,
+html.anim .flip,
+html.anim .feature-list li,
+html.anim .g-item,
+html.anim .info,
+html.anim .contact-line,
+html.anim .map-frame,
+html.anim .campo-tower{
+  opacity:0;transform:translateY(26px);will-change:opacity,transform;
+  transition:opacity .6s ease-out, transform .7s cubic-bezier(.16,1,.3,1);
+}
+html.anim .in{opacity:1!important;transform:none!important;will-change:auto}
+@media (prefers-reduced-motion:reduce){
+  html.anim .sec-head,html.anim .flip,html.anim .feature-list li,html.anim .g-item,
+  html.anim .info,html.anim .contact-line,html.anim .map-frame,html.anim .campo-tower{
+    opacity:1;transform:none;transition:none}
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:880px){
+  .hero-inner{padding-top:6rem}
+  .hero-stats{gap:1.1rem 1.6rem}
+  .hero-stats b{font-size:1.5rem}
+  .campo-grid,.ubi-grid{grid-template-columns:1fr}
+  .g-grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:170px}
+  .nav-links{
+    position:fixed;inset:72px 0 auto 0;background:var(--navy);
+    flex-direction:column;padding:1.4rem;gap:1.1rem;
+    transform:translateY(-130%);transition:transform .25s ease;
+    border-bottom:3px solid var(--green-deep);
+  }
+  .nav-links.open{transform:translateY(0)}
+  .nav-toggle{display:block}
+}
+@media (max-width:520px){
+  .g-grid{grid-template-columns:1fr;grid-auto-rows:160px}
+  .g-item.tall{grid-row:span 1}
+  section{padding:3.5rem 0}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .psplat{transform:translate(-50%,-50%) rotate(var(--rot,0deg)) scale(var(--sc,1))}
+  .pball,.pdrop{display:none}
+}
+@media (max-width:520px){
+  .gun-hint{left:auto;right:22px;bottom:92px;font-size:.75rem}
+  .gun-hint::before{left:30px;top:auto;bottom:-7px;transform:none;
+    border:7px solid transparent;border-top-color:var(--yellow);border-bottom:0}
+}
+</style>
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className+=' anim';</script>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header>
+  <div class="wrap nav">
+    <a class="nav-logo" href="#inicio" aria-label="Paintball Rosario, inicio">
+      <img src="assets/logo.png" alt="Paintball Rosario">
+    </a>
+    <button class="nav-toggle" aria-label="Abrir menú" onclick="document.getElementById('menu').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="menu">
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#campo">El campo</a></li>
+      <li><a href="#galeria">Fotos</a></li>
+      <li><a href="#info">Info útil</a></li>
+      <li><a href="#ubicacion">Ubicación</a></li>
+      <li><a class="nav-cta" href="https://wa.me/5493416353838?text=Hola!%20Quiero%20reservar%20un%20turno%20de%20paintball" target="_blank" rel="noopener">Reservar</a></li>
+    </ul>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="inicio">
+  <!-- splats decorativos -->
+  <svg class="splat splat-1" viewBox="0 0 100 100" aria-hidden="true"><path fill="#E03A2F" d="M52 8c6 10 20-6 26 4s-8 14 0 22 16 2 14 12-14 6-16 16 10 16 0 22-14-8-24-6-10 14-20 10-2-14-10-20-18 2-20-8 12-10 12-20-12-12-6-20 16 0 22-6 14-16 22-6z"/></svg>
+  <svg class="splat splat-2" viewBox="0 0 100 100" aria-hidden="true"><path fill="#3E9B4F" d="M50 6c8 8 18-2 24 8s-6 12 2 20 18 4 14 14-16 4-18 14 12 14 2 22-14-6-24-4-8 16-18 12-4-16-12-20-16 4-20-6 10-12 8-22-10-10-4-18 14 2 22-4 16-24 24-16z"/></svg>
+  <div class="hero-balls" aria-hidden="true">
+    <div class="ball b1"></div><div class="ball b2"></div><div class="ball b3"></div><div class="ball b4"></div>
+  </div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-logo-wrap">
+      <svg class="logo-splash" viewBox="0 0 100 100" aria-hidden="true">
+        <path fill="#F7B733" d="M52 8c6 10 20-6 26 4s-8 14 0 22 16 2 14 12-14 6-16 16 10 16 0 22-14-8-24-6-10 14-20 10-2-14-10-20-18 2-20-8 12-10 12-20-12-12-6-20 16 0 22-6 14-16 22-6z"/>
+      </svg>
+      <img class="hero-logo" src="assets/logo.png" alt="Paintball Rosario">
+    </div>
+    <span class="hero-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      Pueblo Esther · a 20 min de Rosario
+    </span>
+    <h1 class="hero-title">Adrenalina,<br>estrategia y<br><em>mucha pintura</em></h1>
+    <p class="lead">Un campo único ambientado en una <b>fábrica abandonada real</b>, en plena naturaleza. Juntá a tu equipo, armá la estrategia y viví una batalla inolvidable.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-green" href="https://wa.me/5493416353838?text=Hola!%20Quiero%20reservar%20un%20turno%20de%20paintball" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1s.8-.9 1-1.2c.2-.3.4-.3.7-.2l2 1c.3.1.5.2.6.4 0 .1 0 .7-.1 1.4z"/></svg>
+        Reservar turno
+      </a>
+      <a class="btn btn-yellow" href="#servicios">Ver modalidades</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>+4</b><span>modalidades de juego</span></div>
+      <div><b>11+</b><span>años (con permiso)</span></div>
+      <div><b>1</b><span>fábrica abandonada real</span></div>
+      <div><b>SÍ</b><span>parrillero para el asado</span></div>
+    </div>
+  </div>
+
+  <!-- borde chorreado -->
+  <svg class="drip drip-hero" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#FFF7EA" d="M0 40 Q40 20 80 38 T160 36 L160 62 Q166 74 172 62 L172 34 Q220 18 280 36 T400 34 L400 56 Q406 70 412 56 L412 32 Q470 16 540 34 T680 32 L680 60 Q687 74 694 60 L694 30 Q760 16 830 34 T960 30 L960 52 Q966 66 972 52 L972 30 Q1040 14 1110 32 T1240 30 L1240 58 Q1247 72 1254 58 L1254 28 Q1330 14 1440 32 L1440 70 L0 70 Z"/>
+  </svg>
+</section>
+
+<!-- ============ SERVICIOS ============ -->
+<section id="servicios">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow" style="color:var(--green-deep)"><span class="dot" style="background:var(--green)"></span>Servicios</span>
+      <h2>Elegí tu forma de jugar</h2>
+      <p>Modalidades para todas las edades y todos los planes. Tocá cada panel para ver la foto de la actividad.</p>
+    </div>
+  </div>
+
+  <div class="svc-stack">
+
+    <button class="flip" aria-pressed="false" style="--svc-c:var(--red);--foto:linear-gradient(150deg,#E03A2F,#9C221A)">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <span class="flip-num" aria-hidden="true">01</span>
+          <h3>Paintball <span class="accent">clásico</span></h3>
+          <p>La experiencia completa: equipos, misiones como rescate de la bandera y batallas tácticas entre barriles, paredes y pasadizos. Incluye marcadora, máscara y chaleco.</p>
+          <span class="flip-hint">Tocá para ver la foto ↻</span>
+        </div>
+        <div class="flip-back">
+          <span class="volver" aria-hidden="true">↻ Volver</span>
+          <div class="cap">Paintball clásico<small>Poné tu foto: cambiá --foto por url('assets/fotos/clasico.jpg')</small></div>
+        </div>
+      </div>
+    </button>
+
+    <button class="flip" aria-pressed="false" style="--svc-c:var(--blue);--foto:linear-gradient(150deg,#2F9BD6,#152B39)">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <span class="flip-num" aria-hidden="true">02</span>
+          <h3>Splatmaster <span class="accent">niños</span></h3>
+          <p>Marcadoras de resorte de bajo impacto, ideales para que los más chicos vivan su primera batalla de pintura de forma segura y divertida.</p>
+          <span class="flip-hint">Tocá para ver la foto ↻</span>
+        </div>
+        <div class="flip-back">
+          <span class="volver" aria-hidden="true">↻ Volver</span>
+          <div class="cap">Splatmaster<small>Poné tu foto: cambiá --foto por url('assets/fotos/splatmaster.jpg')</small></div>
+        </div>
+      </div>
+    </button>
+
+    <button class="flip" aria-pressed="false" style="--svc-c:var(--green);--foto:linear-gradient(150deg,#3E9B4F,#1E5B33)">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <span class="flip-num" aria-hidden="true">03</span>
+          <h3><span class="accent">Hidrogel</span></h3>
+          <p>La modalidad más nueva, diseñada especialmente para niños: proyectiles de gel de agua que no manchan ni duelen, en un predio delimitado y seguro.</p>
+          <span class="flip-hint">Tocá para ver la foto ↻</span>
+        </div>
+        <div class="flip-back">
+          <span class="volver" aria-hidden="true">↻ Volver</span>
+          <div class="cap">Hidrogel<small>Poné tu foto: cambiá --foto por url('assets/fotos/hidrogel.jpg')</small></div>
+        </div>
+      </div>
+    </button>
+
+    <button class="flip" aria-pressed="false" style="--svc-c:var(--orange);--foto:linear-gradient(150deg,#F07B1D,#C05510)">
+      <div class="flip-inner">
+        <div class="flip-front">
+          <span class="flip-num" aria-hidden="true">04</span>
+          <h3>Cumpleaños <span class="accent">y eventos</span></h3>
+          <p>Festejá distinto: cumples, despedidas y juntadas de amigos o empresas. El predio cuenta con parrillero para hacer un asado y estirar el buen momento.</p>
+          <span class="flip-hint">Tocá para ver la foto ↻</span>
+        </div>
+        <div class="flip-back">
+          <span class="volver" aria-hidden="true">↻ Volver</span>
+          <div class="cap">Cumpleaños y eventos<small>Poné tu foto: cambiá --foto por url('assets/fotos/cumples.jpg')</small></div>
+        </div>
+      </div>
+    </button>
+
+  </div>
+</section>
+
+<!-- ============ EL CAMPO ============ -->
+<section class="campo" id="campo">
+  <svg class="splat splat-3" viewBox="0 0 100 100" aria-hidden="true"><path fill="#F7B733" d="M50 6c8 8 18-2 24 8s-6 12 2 20 18 4 14 14-16 4-18 14 12 14 2 22-14-6-24-4-8 16-18 12-4-16-12-20-16 4-20-6 10-12 8-22-10-10-4-18 14 2 22-4 16-24 24-16z"/></svg>
+  <div class="wrap campo-grid">
+    <div class="campo-tower">
+      <img src="assets/tower.svg" alt="Ilustración del tanque de agua del predio, punto de referencia del campo">
+      <span class="tag">El famoso tanque</span>
+    </div>
+    <div>
+      <div class="sec-head" style="margin-bottom:0">
+        <span class="eyebrow" style="color:var(--yellow)"><span class="dot" style="background:var(--yellow)"></span>El campo</span>
+        <h2>Una fábrica abandonada como escenario de batalla</h2>
+        <p>Nuestra cancha está ambientada en una fábrica abandonada real, rodeada de naturaleza. Cada rincón invita a crear estrategias distintas.</p>
+      </div>
+      <ul class="feature-list">
+        <li><span class="ball" style="background:var(--yellow)"></span>Edificios demolidos y cuartos oscuros para emboscadas</li>
+        <li><span class="ball" style="background:var(--red)"></span>Paredes, pasadizos y barriles como cobertura</li>
+        <li><span class="ball" style="background:var(--green)"></span>Vegetación natural para camuflarse y flanquear</li>
+        <li><span class="ball" style="background:var(--blue)"></span>El tanque de agua: el punto de referencia que todos quieren dominar</li>
+        <li><span class="ball" style="background:var(--orange)"></span>Sector de parrillero para el tercer tiempo</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALERÍA ============ -->
+<section class="gallery" id="galeria">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow" style="color:#A66A12"><span class="dot" style="background:var(--yellow-deep)"></span>Fotos</span>
+      <h2>Así se vive Paintball Rosario</h2>
+      <p>Un vistazo al campo, los equipos y las batallas.</p>
+    </div>
+    <div class="g-grid">
+      <div class="g-item tall g-1"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>Foto: el tanque y la cancha</span></div></div>
+      <div class="g-item g-2"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>Foto: equipo listo para jugar</span></div></div>
+      <div class="g-item g-3"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>Foto: batalla entre barriles</span></div></div>
+      <div class="g-item g-4"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>Foto: splatmaster con los chicos</span></div></div>
+      <div class="g-item tall g-5"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>Foto: cumpleaños en el predio</span></div></div>
+      <div class="g-item g-6"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg><span>Foto: asado post-batalla</span></div></div>
+    </div>
+    <p class="g-note">* Reemplazá cada bloque por tus fotos reales: poné una etiqueta &lt;img&gt; dentro de cada .g-item.</p>
+  </div>
+</section>
+
+<!-- ============ INFO PRÁCTICA ============ -->
+<section id="info">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow" style="color:var(--green-deep)"><span class="dot" style="background:var(--green)"></span>Info útil</span>
+      <h2>Lo que tenés que saber antes de venir</h2>
+    </div>
+    <div class="info-grid">
+      <div class="info" style="--info-c:var(--yellow)">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="var(--yellow-deep)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Horarios</h3>
+        <p>Abierto todos los días, con reserva previa. Te recomendamos jugar con luz de día: cuando oscurece, la máscara empañada complica la visión.</p>
+      </div>
+      <div class="info" style="--info-c:var(--red)">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>Edades</h3>
+        <p>Adolescentes de 11 a 17 años juegan con permiso de sus padres. Los más chicos tienen las modalidades splatmaster e hidrogel.</p>
+      </div>
+      <div class="info" style="--info-c:var(--blue)">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" aria-hidden="true"><path d="M20 7L9 18l-5-5"/></svg>Equipo incluido</h3>
+        <p>Marcadora, máscara de protección y bolitas de pintura. Vení con ropa cómoda que se pueda ensuciar y calzado cerrado.</p>
+      </div>
+      <div class="info" style="--info-c:var(--orange)">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" aria-hidden="true"><path d="M4 20h16M6 20V10m12 10V10M4 10l8-6 8 6H4z"/></svg>Parrillero</h3>
+        <p>El predio cuenta con parrillero para preparar un asado y quedarse después del juego. Ideal para cumpleaños y juntadas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UBICACIÓN Y CONTACTO ============ -->
+<section class="ubicacion" id="ubicacion">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow" style="color:var(--yellow)"><span class="dot" style="background:var(--yellow)"></span>Ubicación y contacto</span>
+      <h2>Vení a Pueblo Esther</h2>
+      <p>Estamos sobre la Ruta 21, a unos 20 minutos de Rosario. Escribinos por WhatsApp para reservar tu turno.</p>
+    </div>
+    <div class="ubi-grid">
+      <div class="map-frame">
+        <iframe
+          src="https://www.google.com/maps?q=Paintball%20Rosario%2C%20Ruta%2021%20Km%20284%2C%20Pueblo%20Esther%2C%20Santa%20Fe&output=embed"
+          title="Mapa: Paintball Rosario, Ruta 21 Km 284, Pueblo Esther"
+          loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      <div class="contact-card">
+        <div class="contact-line">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+          <div><strong>Dirección</strong>Ruta 21 Km 284, Pueblo Esther, Santa Fe, Argentina</div>
+        </div>
+        <div class="contact-line">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></div>
+          <div><strong>WhatsApp / Teléfono</strong><a href="https://wa.me/5493416353838" target="_blank" rel="noopener">341 635-3838</a></div>
+        </div>
+        <div class="contact-line">
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="var(--yellow)" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.3" fill="var(--yellow)" stroke="none"/></svg></div>
+          <div><strong>Redes</strong><a href="https://www.facebook.com/paintball.rosario" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.tiktok.com/@paintball.rosario" target="_blank" rel="noopener">TikTok</a></div>
+        </div>
+        <a class="btn btn-green" href="https://wa.me/5493416353838?text=Hola!%20Quiero%20reservar%20un%20turno%20de%20paintball" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1s.8-.9 1-1.2c.2-.3.4-.3.7-.2l2 1c.3.1.5.2.6.4 0 .1 0 .7-.1 1.4z"/></svg>
+          Reservar por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <img src="assets/logo.png" alt="Paintball Rosario">
+    <div class="socials">
+      <a href="https://www.facebook.com/paintball.rosario" target="_blank" rel="noopener" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 9h3l-.5 3H14v9h-3v-9H8.5V9H11V7.3C11 4.9 12.2 3.5 14.8 3.5H17v3h-1.5c-1.1 0-1.5.4-1.5 1.4V9z"/></svg>
+      </a>
+      <a href="https://www.tiktok.com/@paintball.rosario" target="_blank" rel="noopener" aria-label="TikTok">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3c.4 2.1 1.7 3.5 3.9 3.7v3c-1.5 0-2.8-.4-3.9-1.2v5.9a6 6 0 1 1-6-6c.3 0 .7 0 1 .1v3.1a2.9 2.9 0 1 0 2 2.8V3h3z"/></svg>
+      </a>
+      <a href="https://wa.me/5493416353838" target="_blank" rel="noopener" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1s.8-.9 1-1.2c.2-.3.4-.3.7-.2l2 1c.3.1.5.2.6.4 0 .1 0 .7-.1 1.4z"/></svg>
+      </a>
+    </div>
+    <p>© 2026 Paintball Rosario · Ruta 21 Km 284, Pueblo Esther, Santa Fe</p>
+  </div>
+</footer>
+
+<!-- WhatsApp flotante -->
+<a class="wa-float" href="https://wa.me/5493416353838?text=Hola!%20Quiero%20reservar%20un%20turno%20de%20paintball" target="_blank" rel="noopener" aria-label="Reservar por WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.4 14.1c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1s.8-.9 1-1.2c.2-.3.4-.3.7-.2l2 1c.3.1.5.2.6.4 0 .1 0 .7-.1 1.4z"/></svg>
+</a>
+
+<!-- Capa donde quedan pegados los splats -->
+<div id="paint-layer" aria-hidden="true"></div>
+
+<!-- Botón para activar la marcadora -->
+<button class="gun-toggle" id="gunToggle" aria-pressed="false" aria-label="Activar modo marcadora de pintura">
+  <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M4 16h30l8-4v10l-8-2H26l-2 12h-7l1.5-12H4z" fill="#F7B733"/><circle cx="40" cy="10" r="4" fill="#E03A2F"/><rect x="6" y="18" width="16" height="3" rx="1.5" fill="#A66A12"/></svg>
+  <span>Marcadora: <span class="estado" id="gunEstado">OFF</span></span>
+</button>
+<span class="gun-hint" id="gunHint">¡Probá el arma! Activala y disparale a la página</span>
+
+<!-- HUD de munición -->
+<div class="hud" id="hud">
+  <span class="hud-title">MUNICIÓN</span>
+  <div class="ammo" id="ammoDots"></div>
+  <button class="reload-btn" id="reloadBtn">¡RECARGAR!</button>
+  <button class="limpiar-btn" id="limpiarBtn">Limpiar la pintura</button>
+</div>
+
+<script>
+// ---------- Menú móvil ----------
+document.querySelectorAll('#menu a').forEach(a=>{
+  a.addEventListener('click',()=>document.getElementById('menu').classList.remove('open'));
+});
+
+// ---------- Paneles de servicios que se dan vuelta ----------
+document.querySelectorAll('.flip').forEach(f=>{
+  f.addEventListener('click',()=>{
+    f.setAttribute('aria-pressed', f.getAttribute('aria-pressed')==='true' ? 'false' : 'true');
+  });
+});
+
+// ---------- Reveal al hacer scroll ----------
+(function(){
+  if(!document.documentElement.classList.contains('anim')) return;
+  const els = [...document.querySelectorAll('.sec-head,.flip,.feature-list li,.g-item,.info,.contact-line,.map-frame,.campo-tower')];
+  if(!('IntersectionObserver' in window)){ els.forEach(e=>e.classList.add('in')); return; }
+  const seen = new Map(); // escalonado por grupo (hijos del mismo padre)
+  els.forEach(el=>{
+    const p = el.parentElement, i = seen.get(p)||0; seen.set(p,i+1);
+    el.style.transitionDelay = Math.min(i*70,350)+'ms';
+  });
+  const io = new IntersectionObserver((ents)=>ents.forEach(en=>{
+    if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+  }),{threshold:.15, rootMargin:'0px 0px -8% 0px'});
+  els.forEach(e=>io.observe(e));
+})();
+
+// ---------- MODO MARCADORA ----------
+(function(){
+  const MAX_BALAS = 12;
+  const COLORES = ['#E03A2F','#F7B733','#3E9B4F','#2F9BD6','#F07B1D','#B24BC4'];
+  const layer   = document.getElementById('paint-layer');
+  const toggle  = document.getElementById('gunToggle');
+  const estado  = document.getElementById('gunEstado');
+  const hud     = document.getElementById('hud');
+  const dots    = document.getElementById('ammoDots');
+  const reload  = document.getElementById('reloadBtn');
+  const limpiar = document.getElementById('limpiarBtn');
+  const hint    = document.getElementById('gunHint');
+  let activo = false, balas = MAX_BALAS, audioCtx = null;
+
+  // munición en el HUD
+  for(let i=0;i<MAX_BALAS;i++){
+    const b = document.createElement('i');
+    b.style.background = COLORES[i % COLORES.length];
+    dots.appendChild(b);
+  }
+  const actualizarHUD = () => {
+    [...dots.children].forEach((d,i)=>d.classList.toggle('gastada', i >= balas));
+    hud.classList.toggle('sin-balas', balas === 0);
+  };
+  actualizarHUD();
+
+  // sonidito de disparo con WebAudio (sin archivos)
+  function pop(){
+    try{
+      audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+      const t = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, t);
+      osc.frequency.exponentialRampToValueAtTime(60, t + .12);
+      g.gain.setValueAtTime(.28, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + .14);
+      osc.connect(g).connect(audioCtx.destination);
+      osc.start(t); osc.stop(t + .15);
+    }catch(e){/* sin audio, no pasa nada */}
+  }
+
+  // splat SVG con forma aleatoria
+  function splatSVG(color){
+    const puntas = 9 + Math.floor(Math.random()*4);
+    let d = '', cx = 50, cy = 50;
+    for(let i=0;i<=puntas;i++){
+      const ang = (i/puntas) * Math.PI*2;
+      const r = 26 + Math.random()*20;
+      const x = cx + Math.cos(ang)*r, y = cy + Math.sin(ang)*r;
+      d += (i===0 ? 'M' : ' Q') + (i===0 ? `${x} ${y}` :
+        `${cx + Math.cos(ang - Math.PI/puntas)*(r+14)} ${cy + Math.sin(ang - Math.PI/puntas)*(r+14)} ${x} ${y}`);
+    }
+    // gotas sueltas alrededor
+    let gotas = '';
+    for(let i=0;i<4;i++){
+      const ang = Math.random()*Math.PI*2, dist = 46 + Math.random()*14;
+      gotas += `<circle cx="${cx+Math.cos(ang)*dist}" cy="${cy+Math.sin(ang)*dist}" r="${2+Math.random()*3.5}" fill="${color}"/>`;
+    }
+    // chorreado hacia abajo
+    const chorro = `<path d="M${cx-4} ${cy+30} q2 ${14+Math.random()*16} 4 0 z" fill="${color}" opacity=".9"/>`;
+    return `<svg viewBox="-15 -15 130 145" xmlns="http://www.w3.org/2000/svg"><path d="${d} Z" fill="${color}"/>${gotas}${chorro}</svg>`;
+  }
+
+  function disparar(x, y){
+    const color = COLORES[Math.floor(Math.random()*COLORES.length)];
+
+    // 1) la bolita "vuela" hacia la pantalla
+    const ball = document.createElement('div');
+    ball.className = 'pball';
+    const bs = 16 + Math.random()*8;
+    ball.style.cssText = `left:${x}px;top:${y}px;width:${bs}px;height:${bs}px;background:${color}`;
+    layer.appendChild(ball);
+
+    pop();
+
+    // 2) al llegar, revienta: splat + gotitas + temblor
+    setTimeout(()=>{
+      ball.remove();
+      const sp = document.createElement('div');
+      sp.className = 'psplat';
+      const size = 70 + Math.random()*80;
+      sp.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;`+
+        `--rot:${Math.floor(Math.random()*360)}deg;--sc:1;`;
+      sp.innerHTML = splatSVG(color);
+      layer.appendChild(sp);
+
+      for(let i=0;i<6;i++){
+        const drop = document.createElement('div');
+        drop.className = 'pdrop';
+        const ds = 4 + Math.random()*7;
+        const ang = Math.random()*Math.PI*2, dist = 40 + Math.random()*70;
+        drop.style.cssText = `left:${x}px;top:${y}px;width:${ds}px;height:${ds}px;background:${color};`+
+          `--dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist - 20}px;`;
+        layer.appendChild(drop);
+        setTimeout(()=>drop.remove(), 600);
+      }
+
+      document.body.classList.add('shaking');
+      setTimeout(()=>document.body.classList.remove('shaking'), 200);
+
+      // límite de splats en pantalla para que no se ponga pesada
+      const splats = layer.querySelectorAll('.psplat');
+      if(splats.length > 40) splats[0].remove();
+    }, 130);
+  }
+
+  function setModo(on){
+    activo = on;
+    document.body.classList.toggle('paint-mode', on);
+    estado.textContent = on ? 'ON' : 'OFF';
+    toggle.setAttribute('aria-pressed', String(on));
+    if(on) hint.classList.add('oculta');
+  }
+
+  toggle.addEventListener('click', e => { e.stopPropagation(); setModo(!activo); });
+
+  reload.addEventListener('click', e => {
+    e.stopPropagation();
+    balas = MAX_BALAS;
+    actualizarHUD();
+  });
+
+  limpiar.addEventListener('click', e => {
+    e.stopPropagation();
+    layer.querySelectorAll('.psplat').forEach(s=>s.remove());
+  });
+
+  // Con la marcadora activa, los clicks disparan en vez de navegar
+  document.addEventListener('click', e => {
+    if(!activo) return;
+    if(e.target.closest('.hud') || e.target.closest('.gun-toggle')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(balas <= 0) return; // sin balas: hay que recargar
+    balas--;
+    actualizarHUD();
+    disparar(e.pageX, e.pageY); // pageX/Y = coords del documento, no del viewport
+  }, true);
+
+  // Escape también apaga el arma
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && activo) setModo(false); });
+
+  // ocultar la pista después de un rato
+  setTimeout(()=>hint.classList.add('oculta'), 12000);
+})();
+</script>
+</body>
+</html>
